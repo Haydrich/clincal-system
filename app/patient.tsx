@@ -1,10 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { homeVisitFee, included, money, type Item, type Translate } from "./catalog";
 import { Icon, Logo } from "./icons";
 import Booking from "./booking";
+
+// NANPA reserves 555-0100 through 555-0199 for fictional, non-working numbers.
+export const labPhone = "+1 202 555 0147";
+export const phoneHref = `tel:${labPhone.replaceAll(" ", "")}`;
 
 type Filter = "all" | "tests" | "packages";
 type Channel = "whatsapp" | "facebook";
@@ -21,7 +25,7 @@ type PatientState = {
   search: (value: string) => void;
   setHomeOnly: (value: boolean) => void;
   switchTab: (f: Filter) => void;
-  browse: (f: Filter) => void;
+  browse: () => void;
 };
 const PatientContext = createContext<PatientState | null>(null);
 export function usePatient() {
@@ -86,18 +90,33 @@ export default function Patient({
       setHome(false);
       setChosen([]);
       setConflict(null);
-      browse("all", true);
+      browse(true);
     }
     setMenu(false);
     setPanel(p);
     if (p) dialog.current?.showModal();
     else dialog.current?.close();
   }
+  // Keep the old results hidden until React has rendered the next list.
+  useLayoutEffect(() => {
+    const out = fade.current;
+    const panel = document.getElementById("catalog-results");
+    if (!out || !panel) return;
+    const from = panel.offsetHeight;
+    out.cancel();
+    fade.current = null;
+    panel.animate(
+      { opacity: [0, 1], height: [from + "px", panel.offsetHeight + "px"] },
+      { duration: 180, easing: "ease-out" },
+    );
+  }, [filter]);
+
   function switchTab(next: Filter) {
     setConflict(null);
-    fade.current?.cancel();
+    const panel = document.getElementById("catalog-results");
+    const height = panel?.offsetHeight;
+    panel?.getAnimations?.().forEach((animation) => animation.cancel());
     fade.current = null;
-    const panel = onHome ? document.getElementById("catalog-results") : null;
     if (
       next === filter ||
       !panel?.animate ||
@@ -106,22 +125,17 @@ export default function Patient({
       setFilter(next);
       return;
     }
-
     const out = panel.animate(
-      { opacity: [1, 0] },
+      { opacity: [1, 0], height: [height + "px", height + "px"] },
       { duration: 90, easing: "ease-in", fill: "forwards" },
     );
     fade.current = out;
     out.onfinish = () => {
-      if (fade.current !== out || !panel.isConnected) return;
-      setFilter(next);
-      out.cancel();
-      fade.current = panel.animate({ opacity: [0, 1] }, { duration: 150, easing: "ease-out" });
+      if (fade.current === out && panel.isConnected) setFilter(next);
     };
   }
-  function browse(f: Filter, top = false) {
-    setQuery("");
-    switchTab(f);
+  function browse(top = false) {
+    search("");
     setHomeOnly(false);
     setMenu(false);
     if (!onHome) router.push(top ? "/" : "/#catalog");
@@ -161,32 +175,14 @@ export default function Patient({
     <>
       <header>
         <div className="wrap bar">
-          <button className="brand" onClick={() => browse("all", true)}>
+          <button className="brand" onClick={() => browse(true)}>
             <Logo />
             <bdi dir="ltr">[Lab Name]</bdi>
           </button>
           <nav className={menu ? "expanded" : ""} aria-label={t("التنقل", "Navigation")}>
-            <button
-              aria-current={onHome && filter === "all" ? "page" : undefined}
-              onClick={() => browse("all", true)}
-            >
+            <button aria-current={onHome ? "page" : undefined} onClick={() => browse(true)}>
               {t("الرئيسية", "Home")}
             </button>
-            <button
-              aria-current={onHome && filter === "tests" ? "page" : undefined}
-              onClick={() => browse("tests")}
-            >
-              {t("التحاليل", "Tests")}
-            </button>
-            <button
-              aria-current={onHome && filter === "packages" ? "page" : undefined}
-              onClick={() => browse("packages")}
-            >
-              {t("الباقات", "Packages")}
-            </button>
-            <Link href="/#faq" onClick={() => setMenu(false)}>
-              {faq}
-            </Link>
             <Link
               href="/about"
               aria-current={path === "/about" ? "page" : undefined}
@@ -202,6 +198,14 @@ export default function Patient({
               {contact}
             </Link>
           </nav>
+          <a
+            className="header-phone"
+            href={phoneHref}
+            aria-label={t("اتصل بالمعمل", "Call the lab") + " " + labPhone}
+          >
+            <Icon name="phone" size={19} />
+            <bdi dir="ltr">{labPhone}</bdi>
+          </a>
           <div className="tools">
             <button
               className="icon-button theme"
@@ -261,13 +265,61 @@ export default function Patient({
           {children}
         </PatientContext>
       </main>
-      <footer className="wrap">
-        <span>
-          {t(
-            "نسخة تجريبية • الأسعار والمواعيد وتعليمات التحضير للتجربة فقط.",
-            "Demo only • Prices, slots and preparation details are illustrative.",
-          )}
-        </span>
+      <footer>
+        <div className="wrap">
+          <div className="footer-links">
+            <div className="footer-brand">
+              <button className="brand" onClick={() => browse(true)}>
+                <Logo />
+                <bdi dir="ltr">[Lab Name]</bdi>
+              </button>
+              <p>
+                {t("معمل تحاليل طبية في مدينة نصر، القاهرة.", "Medical laboratory in Nasr City, Cairo.")}
+              </p>
+            </div>
+            <section>
+              <h2>{t("روابط سريعة", "Quick links")}</h2>
+              <button onClick={() => browse(true)}>{t("الرئيسية", "Home")}</button>
+              <button onClick={() => browse()}>{t("التحاليل والباقات", "Tests & packages")}</button>
+              <Link href="/about" onClick={() => setMenu(false)}>
+                {about}
+              </Link>
+              <Link href="/#faq" onClick={() => setMenu(false)}>
+                {faq}
+              </Link>
+            </section>
+            <section>
+              <h2>{t("تواصل معنا", "Get in touch")}</h2>
+              <Link href="/contact" onClick={() => setMenu(false)}>
+                <Icon name="pin" size={18} />
+                {t("بيانات الفرع", "Branch details")}
+              </Link>
+              <a href={phoneHref}>
+                <Icon name="phone" size={18} />
+                <bdi dir="ltr">{labPhone}</bdi>
+              </a>
+              <button onClick={() => open("whatsapp")}>
+                <Icon name="chat" size={19} />
+                {t("واتساب", "WhatsApp")}
+              </button>
+            </section>
+            <section>
+              <h2>{t("تابعنا", "Follow us")}</h2>
+              <button onClick={() => open("facebook")}>
+                <span className="network facebook">
+                  <Icon name="facebook" size={17} />
+                </span>
+                {t("فيسبوك", "Facebook")}
+              </button>
+            </section>
+          </div>
+          <small>
+            {t(
+              "نسخة تجريبية • الأسعار والمواعيد وبيانات التواصل للتجربة فقط.",
+              "Demo only • Prices, appointments and contact details are illustrative.",
+            )}
+          </small>
+        </div>
       </footer>
       <div className="patient-dock">
         {onHome && conflict && (
@@ -334,7 +386,7 @@ export default function Patient({
             close={() => open(null)}
             chooseTests={() => {
               open(null);
-              browse("all");
+              browse();
             }}
             complete={() => setCompleted(true)}
           />

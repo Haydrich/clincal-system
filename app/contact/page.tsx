@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "../icons";
-import { usePatient } from "../patient";
+import { labPhone, phoneHref, usePatient } from "../patient";
 
 export default function Contact() {
   const { t, openChannel } = usePatient();
@@ -71,7 +71,9 @@ export default function Contact() {
               {t("تليفون المعمل", "Lab phone")}
             </dt>
             <dd>
-              <bdi dir="ltr">01X XXXX XXXX</bdi>
+              <a className="link" href={phoneHref}>
+                <bdi dir="ltr">{labPhone}</bdi>
+              </a>
             </dd>
           </dl>
           <Link className="link" href="/#faq">

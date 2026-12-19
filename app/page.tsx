@@ -135,7 +135,7 @@ export default function Page() {
           {!results.length && (
             <div className="empty">
               <h3>{t("مفيش نتائج مطابقة", "No matches found")}</h3>
-              <button className="outline" onClick={() => browse("all")}>
+              <button className="outline" onClick={() => browse()}>
                 {t("عرض الكل", "Show all")}
               </button>
             </div>
@@ -156,15 +156,7 @@ export default function Page() {
                     )}
                   </div>
                 </div>
-                {"items" in item && (
-                  <div className="includes">
-                    <p>{ar ? item.description.ar : item.description.en}</p>
-                    <p>
-                      <strong>{t("تشمل ", "Includes ")}</strong>
-                      {testNames(item, ar)}
-                    </p>
-                  </div>
-                )}
+                {"items" in item && <p className="includes">{testNames(item, ar)}</p>}
                 <div className="facts">
                   <span>
                     <Icon name="cup" size={17} />

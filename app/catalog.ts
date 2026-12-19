@@ -59,10 +59,6 @@ export const packages = [
     home: true,
     prep: "fast",
     items: ["CBC", "VIT-D", "FBS"],
-    description: {
-      ar: "بتجمع قياس عدد خلايا الدم ومستوى فيتامين د وسكر الدم أثناء الصيام في زيارة واحدة.",
-      en: "Check blood cell counts, vitamin D levels and fasting blood sugar in one visit.",
-    },
   },
   {
     code: "GLU",
@@ -73,10 +69,6 @@ export const packages = [
     home: true,
     prep: "fast",
     items: ["FBS", "HBA1C"],
-    description: {
-      ar: "بتوضح مستوى السكر وقت الصيام ومتوسطه خلال آخر شهرين أو تلاتة.",
-      en: "Compare fasting blood sugar with your average over the last two to three months.",
-    },
   },
 ] as const;
 export const catalog = [...tests, ...packages];
