@@ -1,0 +1,75 @@
+# Laboratory booking for Egypt
+
+**Phase 0 · Approved · 19 December 2026**
+
+A patient following a Facebook or WhatsApp link on a phone should be able to find a test in Arabic or English, understand its preparation and price, and request a visit. Staff need a separate, permission-controlled view of the same booking. The public project uses synthetic data throughout.
+
+No app, connected database or deployment exists in this phase. The learner owns all SQL, database testing and Supabase CLI operations. See [AGENTS.md](AGENTS.md) for the working agreement.
+
+## Version evidence
+
+Checked on 2026-12-19 against official documentation and the npm registry's `latest` metadata. These versions form the Phase 0 baseline. Recheck at the point of installation. A registry tag alone does not guarantee a stable API or compatibility across the stack.
+
+| Component | Observed release | Evidence and implications |
+| --- | --- | --- |
+| Next.js | [16.5.3](https://registry.npmjs.org/next/16.5.3) | [Installation](https://nextjs.org/docs/app/getting-started/installation) and [v16 guide](https://nextjs.org/docs/app/guides/upgrading/version-16). Node minimum 20.9. Use App Router, async request APIs and the proxy.ts convention if interception is needed. |
+| React and React DOM | [19.3.1](https://registry.npmjs.org/react/19.3.1) and [19.3.1](https://registry.npmjs.org/react-dom/19.3.1) | [React releases](https://react.dev/versions) and [Next.js component boundaries](https://nextjs.org/docs/app/getting-started/server-and-client-components). Keep versions aligned and minimize client JavaScript. |
+| TypeScript | [7.1.2](https://registry.npmjs.org/typescript/7.1.2) | [Compiler](https://www.typescriptlang.org/download/) and [strict mode](https://www.typescriptlang.org/tsconfig/strict.html). Verify a clean type check and framework build before accepting the combination. |
+| Tailwind CSS and PostCSS plugin | [4.3.5](https://registry.npmjs.org/tailwindcss/4.3.5) and [4.3.5](https://registry.npmjs.org/@tailwindcss/postcss/4.3.5) | [Next.js guide](https://tailwindcss.com/docs/installation/framework-guides/nextjs) and [CSS theme variables](https://tailwindcss.com/docs/theme). Use @tailwindcss/postcss, the Tailwind CSS import and CSS-first configuration. |
+| Supabase JS | [2.120.1](https://registry.npmjs.org/@supabase/supabase-js/2.120.1) | [Client installation](https://supabase.com/docs/reference/javascript/installing) and [API keys](https://supabase.com/docs/guides/api/api-keys). Requires Node 22 or newer, the higher runtime floor here. |
+| Supabase SSR | [0.12.7](https://registry.npmjs.org/@supabase/ssr/0.12.7) | [Supabase calls this beta](https://supabase.com/docs/guides/auth/server-side). It accepts supabase-js ^2.114.0. An exception is approved for this exact version. Review changes before any upgrade. Avoid deprecated auth helpers. |
+| Supabase CLI | [3.7.0](https://github.com/supabase/cli/releases/tag/v3.7.0) | [CLI setup](https://supabase.com/docs/guides/local-development/cli/getting-started). The learner chooses a supported install method and checks its help. A local stack requires a compatible container runtime. |
+| PostgreSQL | [19.0 upstream](https://www.postgresql.org/support/versioning/) | [Hosted upgrades](https://supabase.com/docs/guides/platform/upgrading). The hosted major is unknown. Confirm it in the project dashboard and use its version-specific docs. |
+
+## Approved decisions
+
+| Area | Decision |
+| --- | --- |
+| Lab identity | Keep the placeholder `[Lab Name]` until a public name is approved. Keep real lab contact details out of Git. |
+| Tenancy | Serve a single lab to keep relationships and access checks simple. |
+| Booking permissions | Expose a narrowly granted invoker RPC. Use a restricted, private definer helper only if elevated privileges are essential. |
+| SSR | Pin @supabase/ssr to 0.12.7 as the sole approved beta exception. Review cookie handling and authentication changes before upgrading. |
+| Visual identity | Use the supplied clinical light and dark palette, IBM Plex Sans Arabic and IBM Plex Sans. Use current Tailwind logical inset utilities. |
+| Tooling | Use pnpm. The verified environment has Node 24.24.0 and pnpm 11.25.0. Compatibility still needs a build test after scaffolding. |
+| Local skills | Keep the five project skill installations and their generated lockfile out of Git. Floorplan is installed separately as a Codex plugin. |
+
+## Decisions for later phases
+
+Agree on the operational role name, permissions, login flow and Supabase CLI setup before implementing them. Review locale routing, translation libraries, theme persistence, folder structure and screen layouts before frontend work.
+
+## Phase 0 · Foundations
+
+The approved deliverables are the project specification, design system, working agreement, README, placeholder environment template and Git ignore rules. Application and database work begin in later phases.
+
+## Phase 1 · Database design and access
+
+1. Start with a paper design for a catalog test in the single-lab model. Specify what one row means, what identifies it, what must be present and what may change.
+2. Plan Arabic and English test names and preparation guidance, prices in EGP, active status and home collection eligibility. Distinguish missing preparation guidance from an explicit statement that none is required. Discuss packages, membership, duplicate tests and historical price handling before adding relationships.
+3. Sketch booking items, visit mode, availability, time slots, patient contact needs and allowed status transitions. Agree on Cairo time display, capacity, simultaneous submissions, retries and the minimum retention period for each sensitive field.
+4. Draw an access matrix for anonymous visitors, signed-in staff and owners. Cover public catalog reads, booking creation, staff updates and pricing. Limit exposed objects and grants, require RLS for exposed tables and deny unauthorized access by default. UI visibility alone cannot enforce a role.
+5. Review [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [database functions](https://supabase.com/docs/guides/database/functions) and [PostgreSQL function security](https://www.postgresql.org/docs/current/sql-createfunction.html). Keep SECURITY DEFINER functions outside exposed schemas. If approved, restrict ownership and execution, pin an empty search path and qualify object names. Check authorization inside privileged operations.
+6. Define the public RPC contract before implementation. Validate active tests, authoritative prices, visit eligibility and capacity together. Reject duplicate submissions safely, prevent overbooking, limit abuse and return minimal confirmation data. Public callers must have no general read access to patient records.
+
+**Exit check** — The learner explains each relationship, writes and runs the database work and demonstrates allowed and denied cases with synthetic records. Review concurrent slot requests, altered totals and unauthorized direct access attempts.
+
+## Phase 2 · Bilingual mobile web and dashboard
+
+- Home presents hours, location, booking and a WhatsApp entry point. Show AR / EN and theme controls in navigation. Handle mobile in-app browsers and slow connections.
+- Catalog searches both names in either locale. Show packages, EGP prices, collection eligibility and preparation before selection. Keep selected tests visible across locale changes.
+- Booking covers one or more tests, lab or home collection, a slot, minimum patient details, preparation review and a clear submission outcome. Retain input on recoverable errors. A received request and a confirmed appointment are distinct states.
+- Dashboard enforces the approved role matrix for sign-in, bookings, status changes, catalog and prices. Follow [Supabase's Next.js guide](https://supabase.com/docs/guides/auth/server-side/nextjs). Use separate browser and per-request server clients, getAll/setAll cookie handling, refresh headers and server-verified claims. Check authorization at each protected action.
+- Follow [Next.js data fetching](https://nextjs.org/docs/app/getting-started/fetching-data). Fetch is uncached by default. Decide public catalog freshness explicitly. Never share cached patient, staff or session responses. Review [locale routing](https://nextjs.org/docs/app/guides/internationalization) and the [design system](DESIGN_SYSTEM.md) before building.
+
+**Exit check** — Walk the booking and staff flows in Arabic and English, light and dark, at mobile widths and with a keyboard. Verify role denials, an occupied slot, retry handling, a slow response and the first paint of a returning visitor.
+
+## Phase 3 · WhatsApp and private results
+
+After successful submission, offer a localized, prefilled wa.me link. Opening it is optional and user-initiated. Avoid names, test details, results, credentials and private URLs in the message. A WhatsApp action cannot change booking status. Agree on the template and fallback when WhatsApp is unavailable.
+
+Design private PDF delivery separately. Review [Storage access control](https://supabase.com/docs/guides/storage/security/access-control), patient identity verification, uploader permissions, file validation, access expiry, revocation and retention before any upload. Keep real results outside the repository.
+
+**Exit check** — Confirm message encoding in both languages. Demonstrate that a synthetic PDF is inaccessible to unrelated users and after access expires.
+
+## Phase 4 · Audit and release
+
+Repeat the milestone security review. Check privileges, dependencies, secret handling, private caching, logging, backups and restore procedures. Verify accessibility, mobile performance and rollback in a synthetic staging environment. Resolve security findings and obtain explicit privacy, operational and deployment approval before real patient use.
