@@ -2,16 +2,16 @@
 
 An Arabic-first, mobile-first booking experience for patients arriving from Facebook or WhatsApp, with a role-based workspace for laboratory staff.
 
-**Phase 0 complete.** The project is designed for a single lab, identified here as `[Lab Name]` until a public name is chosen. The repository contains the specification, design system and engineering guidelines. The application, database and deployment are planned. There is no live booking service or patient data here.
+**Local patient demo.** Search a synthetic catalog, choose a visit type and time, then use the example details to review a request. The lab name remains `[Lab Name]`. No appointment is reserved, no patient data is sent, and WhatsApp messages are previewed only. Prices and preparation notes are fictional.
 
 ## Patient journey
 
 1. Find the lab's hours and location, or search for a test or package in Arabic or English.
-2. Compare prices in Egyptian pounds, preparation instructions and home collection availability.
+2. Compare prices in Egyptian pounds, package contents and savings, preparation instructions and home collection availability. The demo adds EGP 30 per home visit, regardless of the number of tests.
 3. Choose one or more tests, a visit type and a time. Review the details and preparation before submitting.
-4. Receive a clear booking status and optionally open a localized WhatsApp message. Private PDF delivery is planned for a later phase.
+4. Review the simulated booking and optionally preview a localized WhatsApp message. The FAQ covers hours, location and home visits. Phone and WhatsApp contact details are placeholders. Private PDF delivery is planned for a later phase.
 
-The interface will default to Arabic with right-to-left layout. English will switch the entire experience to left-to-right, including messages and formatting. Light and dark themes will follow system preference on first visit and remember an explicit choice.
+Arabic is the default. Switching to English updates the layout direction, messages and formatting while preserving the current booking. The theme follows system preference on first visit and remembers an explicit choice.
 
 ## Planned architecture
 
@@ -26,19 +26,20 @@ Public visitors should be able to request an appointment without browsing patien
 
 ## Local setup
 
-Git is sufficient to review this phase. To inspect a fresh checkout in PowerShell, run
+Use Node.js 24 and pnpm 11.25.0. From a fresh checkout in PowerShell, run
 
 ```powershell
 git clone https://github.com/Haydrich/clincal-system.git
 Set-Location clincal-system
-git status --short --branch
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 If you already have a checkout, open its root. Start with the [project specification](PROJECT_SPEC.md) and [design system](DESIGN_SYSTEM.md). The [working agreement](AGENTS.md) describes the learning workflow and security boundaries.
 
-There is no package manifest, development server or migration to run yet. The planned client stack requires Node.js 22 or newer and uses pnpm. Installation and database setup instructions will follow as those components are built.
+Open [the local app](http://127.0.0.1:3000). No Supabase credentials are required for this demo. Selections and example details stay in memory while navigating between the catalog, [About](http://127.0.0.1:3000/about) and [Contact](http://127.0.0.1:3000/contact). Reloading clears them. The booking bar appears only on the home page. Team profiles are fictional and both WhatsApp and Facebook are previews. Run `pnpm typecheck` and `pnpm build` to verify the application.
 
-When client development begins, use a dedicated Supabase development project containing only synthetic records. If a local environment file does not yet exist, create it with
+For future database integration, use a dedicated Supabase development project containing only synthetic records. If a local environment file does not yet exist, create it with
 
 ```powershell
 if (-not (Test-Path -LiteralPath .env.local)) {
