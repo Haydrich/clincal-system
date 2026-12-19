@@ -14,7 +14,7 @@ Use the placeholder `[Lab Name]`, a single-lab model, pnpm, the supplied clinica
 
 ## Verify before use
 
-Snapshot verified **2026-12-19**. These are research targets, not installed dependencies. See [sources and decisions](PROJECT_SPEC.md#version-evidence).
+Snapshot verified **2026-12-19**. Local Next.js with Supabase Cloud is approved. The app pins [Supabase JS](https://registry.npmjs.org/@supabase/supabase-js/2.120.1) and [SSR](https://github.com/supabase/ssr/releases/tag/v0.12.7) for [separate browser and server clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client). Defer the booking endpoint until tables are ready. SQL and CLI ownership is unchanged. See [sources and decisions](PROJECT_SPEC.md#version-evidence).
 
 | Area | Version | Convention |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Snapshot verified **2026-12-19**. These are research targets, not installed depe
 | @supabase/supabase-js | 2.120.1 | Node 22 or newer. Only a publishable key in the client. |
 | @supabase/ssr | 0.12.7 | Pin this exact version as the only approved **beta** exception. Review upgrades before changing it. No auth-helpers packages. |
 | Supabase CLI | 3.7.0 | Learner-operated. Verify current help before each workflow. |
-| PostgreSQL | 19.0 upstream | Verify the actual Supabase project major and matching documentation before design. |
+| PostgreSQL | 17 on Supabase Cloud | Verified from development project metadata on 2026-12-19. Use the [PostgreSQL 17 manual](https://www.postgresql.org/docs/17/) and recheck after upgrades. |
 
 Before proposing a final architecture, installing stack packages or writing configuration or code, check official docs, release notes, npm stable tags, peer requirements and deprecations again. Record the date, sources and approved changes here and in the spec. If verification fails, identify the exact gap and ask for confirmation or an official snippet. Stop that part instead of guessing.
 

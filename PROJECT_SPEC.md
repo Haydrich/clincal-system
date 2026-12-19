@@ -4,7 +4,7 @@
 
 A patient following a Facebook or WhatsApp link on a phone should be able to find a test in Arabic or English, understand its preparation and price, and request a visit. Staff need a separate, permission-controlled view of the same booking. The public project uses synthetic data throughout.
 
-No app, connected database or deployment exists in this phase. The learner owns all SQL, database testing and Supabase CLI operations. See [AGENTS.md](AGENTS.md) for the working agreement.
+The local patient demo has optional WhatsApp links and Supabase Cloud client setup. Booking still runs in memory. The database schema, booking endpoint and deployment are pending. The learner owns all SQL, database testing and Supabase CLI operations. See [AGENTS.md](AGENTS.md) for the working agreement.
 
 ## Version evidence
 
@@ -19,7 +19,7 @@ Checked on 2026-12-19 against official documentation and the npm registry's `lat
 | Supabase JS | [2.120.1](https://registry.npmjs.org/@supabase/supabase-js/2.120.1) | [Client installation](https://supabase.com/docs/reference/javascript/installing) and [API keys](https://supabase.com/docs/guides/api/api-keys). Requires Node 22 or newer, the higher runtime floor here. |
 | Supabase SSR | [0.12.7](https://registry.npmjs.org/@supabase/ssr/0.12.7) | [Supabase calls this beta](https://supabase.com/docs/guides/auth/server-side). It accepts supabase-js ^2.114.0. An exception is approved for this exact version. Review changes before any upgrade. Avoid deprecated auth helpers. |
 | Supabase CLI | [3.7.0](https://github.com/supabase/cli/releases/tag/v3.7.0) | [CLI setup](https://supabase.com/docs/guides/local-development/cli/getting-started). The learner chooses a supported install method and checks its help. A local stack requires a compatible container runtime. |
-| PostgreSQL | [19.0 upstream](https://www.postgresql.org/support/versioning/) | [Hosted upgrades](https://supabase.com/docs/guides/platform/upgrading). The hosted major is unknown. Confirm it in the project dashboard and use its version-specific docs. |
+| PostgreSQL | [17 on Supabase Cloud](https://www.postgresql.org/docs/17/) | Development project metadata reported 17.12.0.010 on 2026-12-19. Recheck after [hosted upgrades](https://supabase.com/docs/guides/platform/upgrading). |
 
 ## Approved decisions
 
@@ -28,9 +28,10 @@ Checked on 2026-12-19 against official documentation and the npm registry's `lat
 | Lab identity | Keep the placeholder `[Lab Name]` until a public name is approved. Keep real lab contact details out of Git. |
 | Tenancy | Serve a single lab to keep relationships and access checks simple. |
 | Booking permissions | Expose a narrowly granted invoker RPC. Use a restricted, private definer helper only if elevated privileges are essential. |
+| Local development | On 2026-12-19, verified [Next.js environment variables](https://nextjs.org/docs/app/guides/environment-variables), [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client) and [WhatsApp click to chat](https://faq.whatsapp.com/5913398998672934/). Use local Next.js with a Supabase Cloud development project. Defer the booking endpoint until the tables are ready. |
 | SSR | Pin @supabase/ssr to 0.12.7 as the sole approved beta exception. Review cookie handling and authentication changes before upgrading. |
 | Visual identity | Use the supplied clinical light and dark palette, IBM Plex Sans Arabic and IBM Plex Sans. Use current Tailwind logical inset utilities. |
-| Tooling | Use pnpm. The verified environment has Node 24.24.0 and pnpm 11.25.0. Compatibility still needs a build test after scaffolding. |
+| Tooling | Use pnpm. The verified environment has Node 24.24.0 and pnpm 11.25.0. Run type checking and a production build after changes. |
 | Local skills | Keep the five project skill installations and their generated lockfile out of Git. Floorplan is installed separately as a Codex plugin. |
 
 ## Decisions for later phases

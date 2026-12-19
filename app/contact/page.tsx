@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { Icon } from "../icons";
+import { whatsappHref } from "../whatsapp";
 import { labPhone, phoneHref, usePatient } from "../patient";
 
 export default function Contact() {
-  const { t, openChannel } = usePatient();
+  const { t, openFacebook } = usePatient();
+  const chat = whatsappHref(t);
   return (
     <section className="details-page">
       <title>{t("اتصل بنا", "Contact us") + " | [Lab Name]"}</title>
@@ -21,17 +23,27 @@ export default function Contact() {
       <div className="contact-layout">
         <div>
           <h2>{t("طرق التواصل", "Get in touch")}</h2>
-          <button className="channel" onClick={() => openChannel("whatsapp")}>
+          <a
+            className="channel"
+            href={chat}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!chat}
+          >
             <span className="network whatsapp">
               <Icon name="chat" size={26} />
             </span>
             <span>
               {t("واتساب", "WhatsApp")}
-              <small>{t("للاستفسار عن التحاليل والحجز", "Questions about tests and bookings")}</small>
+              <small>
+                {chat
+                  ? t("للاستفسار عن التحاليل والحجز", "Questions about tests and bookings")
+                  : t("غير متاح حاليًا", "Currently unavailable")}
+              </small>
             </span>
             <Icon name="arrow" />
-          </button>
-          <button className="channel" onClick={() => openChannel("facebook")}>
+          </a>
+          <button className="channel" onClick={openFacebook}>
             <span className="network facebook">
               <Icon name="facebook" size={26} />
             </span>
@@ -43,8 +55,8 @@ export default function Contact() {
           </button>
           <small>
             {t(
-              "دي معاينة تجريبية. مفيش رسائل هتتبعت أو حسابات حقيقية هتتفتح.",
-              "These are previews. No messages will be sent or live accounts opened.",
+              "صفحة فيسبوك تجريبية. واتساب بيفتح رسالة تقدر تعدّلها قبل ما تبعتها.",
+              "Facebook is a preview. You can edit the WhatsApp message before sending.",
             )}
           </small>
         </div>

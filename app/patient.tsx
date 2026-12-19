@@ -5,20 +5,20 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { homeVisitFee, included, money, type Item, type Translate } from "./catalog";
 import { Icon, Logo } from "./icons";
 import Booking from "./booking";
+import { whatsappHref } from "./whatsapp";
 
 // NANPA reserves 555-0100 through 555-0199 for fictional, non-working numbers.
 export const labPhone = "+1 202 555 0147";
 export const phoneHref = `tel:${labPhone.replaceAll(" ", "")}`;
 
 type Filter = "all" | "tests" | "packages";
-type Channel = "whatsapp" | "facebook";
-type Panel = "booking" | Channel | null;
+type Panel = "booking" | "facebook" | null;
 type PatientState = {
   ar: boolean;
   t: Translate;
   chosen: Item[];
   toggle: (item: Item) => void;
-  openChannel: (channel: Channel) => void;
+  openFacebook: () => void;
   filter: Filter;
   query: string;
   homeOnly: boolean;
@@ -159,7 +159,10 @@ export default function Patient({
   }
   const about = t("من نحن", "About us");
   const contact = t("اتصل بنا", "Contact us");
-  const whatsapp = t("تواصل عبر واتساب", "Contact via WhatsApp");
+  const chat = whatsappHref(t);
+  const whatsapp = chat
+    ? t("تواصل عبر واتساب", "Contact via WhatsApp")
+    : t("واتساب غير متاح حاليًا", "WhatsApp is currently unavailable");
 
   function search(value: string) {
     fade.current?.cancel();
@@ -259,7 +262,7 @@ export default function Patient({
             filter,
             switchTab,
             browse,
-            openChannel: open,
+            openFacebook: () => open("facebook"),
           }}
         >
           {children}
@@ -298,10 +301,16 @@ export default function Patient({
                 <Icon name="phone" size={18} />
                 <bdi dir="ltr">{labPhone}</bdi>
               </a>
-              <button onClick={() => open("whatsapp")}>
+              <a
+                href={chat}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={!chat}
+                title={whatsapp}
+              >
                 <Icon name="chat" size={19} />
                 {t("واتساب", "WhatsApp")}
-              </button>
+              </a>
             </section>
             <section>
               <h2>{t("تابعنا", "Follow us")}</h2>
@@ -333,14 +342,17 @@ export default function Patient({
             </button>
           </div>
         )}
-        <button
+        <a
           className="whatsapp-float"
           title={whatsapp}
           aria-label={whatsapp}
-          onClick={() => open("whatsapp")}
+          href={chat}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-disabled={!chat}
         >
           <Icon name="chat" size={29} />
-        </button>
+        </a>
         {showBar && (
           <div className="bottom">
             <div className="wrap">
@@ -363,13 +375,7 @@ export default function Patient({
       </div>
       <dialog
         ref={dialog}
-        aria-label={
-          panel === "facebook"
-            ? facebook
-            : panel === "whatsapp"
-              ? whatsapp
-              : t("تفاصيل الحجز", "Booking details")
-        }
+        aria-label={panel === "facebook" ? facebook : t("تفاصيل الحجز", "Booking details")}
         onCancel={() => open(null)}
         onClick={(e) => {
           if (e.target === dialog.current) open(null);
@@ -401,21 +407,6 @@ export default function Patient({
                 {t(
                   "دي معاينة تجريبية. هنضيف رابط الصفحة الرسمية هنا لما يبقى متاح.",
                   "This is a preview. We’ll add a link when the official page is available.",
-                )}
-              </p>
-            </div>
-          )}
-          {panel === "whatsapp" && (
-            <div className="info">
-              <h2>{whatsapp}</h2>
-              <div className="summary">
-                <strong>{t("رقم واتساب المعمل", "Lab WhatsApp number")}</strong>
-                <bdi dir="ltr">+20 1X XXXX XXXX</bdi>
-              </div>
-              <p>
-                {t(
-                  "إرسال الرسائل متوقف في النسخة التجريبية لحد ما يتحدد رقم المعمل.",
-                  "Messaging is off in this demo until a lab number is configured.",
                 )}
               </p>
             </div>

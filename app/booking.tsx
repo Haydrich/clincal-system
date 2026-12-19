@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { homeVisitFee, money, preparation, testNames, type Item, type Translate } from "./catalog";
 import { Icon } from "./icons";
+import { whatsappHref } from "./whatsapp";
 
 type Props = {
   ar: boolean;
@@ -47,7 +48,7 @@ export default function Booking({
   const [hour, setHour] = useState(0);
   const [person, setPerson] = useState({ name: "", phone: "", address: "" });
   const [error, setError] = useState(false);
-  const [preview, setPreview] = useState(false);
+  const chat = whatsappHref(t, true);
   const form = useRef<HTMLFormElement>(null);
   const locale = ar ? "ar-EG" : "en-EG";
   const date = (d: number) =>
@@ -360,22 +361,11 @@ export default function Booking({
               </small>
             )}
           </div>
-          <button
-            className="outline"
-            type="button"
-            aria-expanded={preview}
-            onClick={() => setPreview(!preview)}
-          >
-            <Icon name="chat" />
-            {t("معاينة رسالة واتساب", "Preview WhatsApp message")}
-          </button>
-          {preview && (
-            <p className="demo">
-              {t(
-                "أهلًا، حابب أتأكد من ميعاد الحجز. ممكن تساعدوني؟",
-                "Hi, could you help me confirm my appointment?",
-              )}
-            </p>
+          {chat && (
+            <a className="outline" href={chat} target="_blank" rel="noopener noreferrer">
+              <Icon name="chat" />
+              {t("افتح واتساب", "Open WhatsApp")}
+            </a>
           )}
         </div>
       )}

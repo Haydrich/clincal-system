@@ -92,7 +92,8 @@ button:hover,
 a:hover {
   color: var(--action);
 }
-button:disabled {
+button:disabled,
+a[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -923,7 +924,7 @@ legend {
   font-weight: 600;
   border-block-end: 1px solid var(--border);
 }
-.channel:last-of-type {
+.channel + .channel {
   margin-block-end: 18px;
 }
 .channel > svg {
