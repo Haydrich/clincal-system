@@ -1,104 +1,51 @@
-// Synthetic catalog for the local patient demo. No clinical guidance or live prices.
 export const homeVisitFee = 30;
-
-export const tests = [
-  {
-    code: "CBC",
-    ar: "صورة دم كاملة",
-    en: "Complete Blood Count",
-    price: 150,
-    icon: "drop",
-    home: true,
-    prep: "none",
-  },
-  { code: "VIT-D", ar: "فيتامين د", en: "Vitamin D", price: 450, icon: "sun", home: true, prep: "none" },
-  {
-    code: "FBS",
-    ar: "سكر صائم",
-    en: "Fasting Blood Sugar",
-    price: 80,
-    icon: "sugar",
-    home: true,
-    prep: "fast",
-  },
-  {
-    code: "TSH",
-    ar: "هرمون الغدة الدرقية",
-    en: "Thyroid Stimulating Hormone",
-    price: 250,
-    icon: "thyroid",
-    home: true,
-    prep: "ask",
-  },
-  {
-    code: "HBA1C",
-    ar: "السكر التراكمي",
-    en: "Glycated Hemoglobin",
-    price: 200,
-    icon: "pulse",
-    home: true,
-    prep: "none",
-  },
-  {
-    code: "UA",
-    ar: "تحليل بول كامل",
-    en: "Urinalysis",
-    price: 100,
-    icon: "tube",
-    home: false,
-    prep: "ask",
-  },
-] as const;
-export const packages = [
-  {
-    code: "CHECK",
-    ar: "باقة الاطمئنان",
-    en: "Wellness panel",
-    price: 600,
-    icon: "box",
-    home: true,
-    prep: "fast",
-    items: ["CBC", "VIT-D", "FBS"],
-  },
-  {
-    code: "GLU",
-    ar: "باقة متابعة السكر",
-    en: "Blood sugar panel",
-    price: 240,
-    icon: "box",
-    home: true,
-    prep: "fast",
-    items: ["FBS", "HBA1C"],
-  },
-] as const;
-export const catalog = [...tests, ...packages];
-export type Item = (typeof catalog)[number];
 export type Translate = (ar: string, en: string) => string;
-function packageTests(item: (typeof packages)[number]) {
-  return tests.filter((test) => item.items.some((code) => code === test.code));
-}
-export function testNames(item: (typeof packages)[number], ar: boolean) {
+type Member = {
+  code: string;
+  ar: string;
+  en: string;
+  price: number;
+  prep_ar: string | null;
+  prep_en: string | null;
+};
+export type Item = Member & {
+  key: string;
+  id: number;
+  kind: "test" | "package";
+  home: boolean;
+  prep: "fast" | "none" | "ask";
+  icon: "tube" | "sugar" | "pulse" | "sun" | "drop" | "thyroid" | "box";
+  members: Member[] | null;
+};
+export function testNames(item: Item, ar: boolean) {
   return new Intl.ListFormat(ar ? "ar-EG" : "en-EG").format(
-    packageTests(item).map((test) => (ar ? test.ar : test.en)),
+    (item.members ?? []).map((test) => (ar ? test.ar : test.en)),
   );
 }
-export function savings(item: (typeof packages)[number]) {
-  return packageTests(item).reduce((sum, test) => sum + test.price, 0) - item.price;
+export function savings(item: Item) {
+  return (item.members ?? []).reduce((sum, test) => sum + test.price, 0) - item.price;
 }
 export function preparation(item: Item, t: Translate) {
+  const guidance = (item.members ?? [item])
+    .map((test) => t(test.prep_ar ?? "", test.prep_en ?? ""))
+    .filter(Boolean);
   if (item.prep === "fast")
-    return t("يتطلب صيامًا، راجع المعمل للمدة", "Fasting required. Ask the lab about duration.");
-  if (item.prep === "ask") return t("راجع المعمل للتحضير", "Check preparation with the lab");
-  return t("لا يحتاج صيام", "No fasting required");
+    guidance.unshift(
+      t("يتطلب صيامًا، راجع المعمل للمدة", "Fasting required. Ask the lab about duration."),
+    );
+  if (guidance.length) return [...new Set(guidance)].join(" · ");
+  return item.prep === "none"
+    ? t("لا يحتاج صيام", "No fasting required")
+    : t("راجع المعمل للتحضير", "Check preparation with the lab");
 }
 export function included(item: Item) {
-  return "items" in item ? [...item.items] : [item.code];
+  return item.members?.map((test) => test.code) ?? [item.code];
 }
 export function money(value: number, ar: boolean) {
   return new Intl.NumberFormat(ar ? "ar-EG-u-nu-latn" : "en-EG", {
     style: "currency",
     currency: "EGP",
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
     minimumFractionDigits: 0,
   }).format(value);
 }

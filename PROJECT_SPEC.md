@@ -1,10 +1,10 @@
 # Laboratory booking for Egypt
 
-**Phase 0 · Approved · 19 December 2026**
+**Development implementation · 19 December 2026**
 
 A patient following a Facebook or WhatsApp link on a phone should be able to find a test in Arabic or English, understand its preparation and price, and request a visit. Staff need a separate, permission-controlled view of the same booking. The public project uses synthetic data throughout.
 
-The local patient demo has optional WhatsApp links and Supabase Cloud client setup. Booking still runs in memory. The database schema, booking endpoint and deployment are pending. The learner owns all SQL, database testing and Supabase CLI operations. See [AGENTS.md](AGENTS.md) for the working agreement.
+The local Next.js app reads the development catalog, saves pending bookings and supports email and password sign-in for reception staff. The learner authorized schema changes and synthetic tests for this work on `clinical-system-dev` only. See the [development walkthrough](README.md#trying-the-booking-flow) and [working agreement](AGENTS.md). Production deployment is pending.
 
 ## Version evidence
 
@@ -28,7 +28,7 @@ Checked on 2026-12-19 against official documentation and the npm registry's `lat
 | Lab identity | Keep the placeholder `[Lab Name]` until a public name is approved. Keep real lab contact details out of Git. |
 | Tenancy | Serve a single lab to keep relationships and access checks simple. |
 | Booking permissions | Expose a narrowly granted invoker RPC. Use a restricted, private definer helper only if elevated privileges are essential. |
-| Local development | On 2026-12-19, verified [Next.js environment variables](https://nextjs.org/docs/app/guides/environment-variables), [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client) and [WhatsApp click to chat](https://faq.whatsapp.com/5913398998672934/). Use local Next.js with a Supabase Cloud development project. Defer the booking endpoint until the tables are ready. |
+| Local development | On 2026-12-19, verified [Next.js environment variables](https://nextjs.org/docs/app/guides/environment-variables), [Supabase SSR clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client) and [WhatsApp click to chat](https://faq.whatsapp.com/5913398998672934/). Use local Next.js with a Supabase Cloud development project. |
 | SSR | Pin @supabase/ssr to 0.12.7 as the sole approved beta exception. Review cookie handling and authentication changes before upgrading. |
 | Visual identity | Use the supplied clinical light and dark palette, IBM Plex Sans Arabic and IBM Plex Sans. Use current Tailwind logical inset utilities. |
 | Tooling | Use pnpm. The verified environment has Node 24.24.0 and pnpm 11.25.0. Run type checking and a production build after changes. |
@@ -36,7 +36,7 @@ Checked on 2026-12-19 against official documentation and the npm registry's `lat
 
 ## Decisions for later phases
 
-Agree on the operational role name, permissions, login flow and Supabase CLI setup before implementing them. Review locale routing, translation libraries, theme persistence, folder structure and screen layouts before frontend work.
+The development schedule uses a shared capacity of one per slot. Review live capacity, retention, staff provisioning, owner permissions and deployment before launch. Catalog management and PDF delivery remain out of scope for the reception dashboard.
 
 ## Phase 0 · Foundations
 

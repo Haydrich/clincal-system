@@ -43,6 +43,7 @@ export default function Patient({
 }) {
   const path = usePathname();
   const onHome = path === "/";
+  const staff = path.startsWith("/staff");
   const router = useRouter();
   const [ar, setAr] = useState(initialArabic);
   const t: Translate = (a, e) => (ar ? a : e);
@@ -54,6 +55,7 @@ export default function Patient({
   const [menu, setMenu] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [conflict, setConflict] = useState<Item | null>(null);
+  const [sending, setSending] = useState(false);
   const [completed, setCompleted] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const fade = useRef<Animation | null>(null);
@@ -85,6 +87,7 @@ export default function Patient({
     } catch {}
   }
   function open(p: Panel) {
+    if (sending) return;
     if (completed && !p) {
       setCompleted(false);
       setHome(false);
@@ -144,9 +147,9 @@ export default function Patient({
   }
   function toggle(item: Item) {
     setConflict(null);
-    if (chosen.includes(item)) {
+    if (chosen.some((i) => i.key === item.key)) {
       if (chosen.length === 1) setHome(false);
-      setChosen(chosen.filter((i) => i !== item));
+      setChosen(chosen.filter((i) => i.key !== item.key));
       return;
     }
     const overlap = chosen.find((i) => included(i).some((code) => included(item).includes(code)));
@@ -182,33 +185,37 @@ export default function Patient({
             <Logo />
             <bdi dir="ltr">[Lab Name]</bdi>
           </button>
-          <nav className={menu ? "expanded" : ""} aria-label={t("التنقل", "Navigation")}>
-            <button aria-current={onHome ? "page" : undefined} onClick={() => browse(true)}>
-              {t("الرئيسية", "Home")}
-            </button>
-            <Link
-              href="/about"
-              aria-current={path === "/about" ? "page" : undefined}
-              onClick={() => setMenu(false)}
-            >
-              {about}
-            </Link>
-            <Link
-              href="/contact"
-              aria-current={path === "/contact" ? "page" : undefined}
-              onClick={() => setMenu(false)}
-            >
-              {contact}
-            </Link>
-          </nav>
-          <a
-            className="header-phone"
-            href={phoneHref}
-            aria-label={t("اتصل بالمعمل", "Call the lab") + " " + labPhone}
-          >
-            <Icon name="phone" size={19} />
-            <bdi dir="ltr">{labPhone}</bdi>
-          </a>
+          {!staff && (
+            <>
+              <nav className={menu ? "expanded" : ""} aria-label={t("التنقل", "Navigation")}>
+                <button aria-current={onHome ? "page" : undefined} onClick={() => browse(true)}>
+                  {t("الرئيسية", "Home")}
+                </button>
+                <Link
+                  href="/about"
+                  aria-current={path === "/about" ? "page" : undefined}
+                  onClick={() => setMenu(false)}
+                >
+                  {about}
+                </Link>
+                <Link
+                  href="/contact"
+                  aria-current={path === "/contact" ? "page" : undefined}
+                  onClick={() => setMenu(false)}
+                >
+                  {contact}
+                </Link>
+              </nav>
+              <a
+                className="header-phone"
+                href={phoneHref}
+                aria-label={t("اتصل بالمعمل", "Call the lab") + " " + labPhone}
+              >
+                <Icon name="phone" size={19} />
+                <bdi dir="ltr">{labPhone}</bdi>
+              </a>
+            </>
+          )}
           <div className="tools">
             <button
               className="icon-button theme"
@@ -228,23 +235,27 @@ export default function Patient({
               <Icon name="globe" size={18} />
               {t("EN", "عربي")}
             </button>
-            <button
-              className="primary cart"
-              onClick={() => open("booking")}
-              aria-label={t("حجزي", "My booking") + " (" + chosen.length + ")"}
-            >
-              <Icon name="bag" />
-              <span>{t("حجزي", "My booking")}</span>
-              <b>{chosen.length}</b>
-            </button>
-            <button
-              className="mobile-menu icon-button"
-              aria-expanded={menu}
-              aria-label={t("القائمة", "Menu")}
-              onClick={() => setMenu(!menu)}
-            >
-              <Icon name={menu ? "close" : "menu"} />
-            </button>
+            {!staff && (
+              <>
+                <button
+                  className="primary cart"
+                  onClick={() => open("booking")}
+                  aria-label={t("حجزي", "My booking") + " (" + chosen.length + ")"}
+                >
+                  <Icon name="bag" />
+                  <span>{t("حجزي", "My booking")}</span>
+                  <b>{chosen.length}</b>
+                </button>
+                <button
+                  className="mobile-menu icon-button"
+                  aria-expanded={menu}
+                  aria-label={t("القائمة", "Menu")}
+                  onClick={() => setMenu(!menu)}
+                >
+                  <Icon name={menu ? "close" : "menu"} />
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -268,151 +279,166 @@ export default function Patient({
           {children}
         </PatientContext>
       </main>
-      <footer>
-        <div className="wrap">
-          <div className="footer-links">
-            <div className="footer-brand">
-              <button className="brand" onClick={() => browse(true)}>
-                <Logo />
-                <bdi dir="ltr">[Lab Name]</bdi>
-              </button>
-              <p>
-                {t("معمل تحاليل طبية في مدينة نصر، القاهرة.", "Medical laboratory in Nasr City, Cairo.")}
-              </p>
-            </div>
-            <section>
-              <h2>{t("روابط سريعة", "Quick links")}</h2>
-              <button onClick={() => browse(true)}>{t("الرئيسية", "Home")}</button>
-              <button onClick={() => browse()}>{t("التحاليل والباقات", "Tests & packages")}</button>
-              <Link href="/about" onClick={() => setMenu(false)}>
-                {about}
-              </Link>
-              <Link href="/#faq" onClick={() => setMenu(false)}>
-                {faq}
-              </Link>
-            </section>
-            <section>
-              <h2>{t("تواصل معنا", "Get in touch")}</h2>
-              <Link href="/contact" onClick={() => setMenu(false)}>
-                <Icon name="pin" size={18} />
-                {t("بيانات الفرع", "Branch details")}
-              </Link>
-              <a href={phoneHref}>
-                <Icon name="phone" size={18} />
-                <bdi dir="ltr">{labPhone}</bdi>
-              </a>
-              <a
-                href={chat}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-disabled={!chat}
-                title={whatsapp}
-              >
-                <Icon name="chat" size={19} />
-                {t("واتساب", "WhatsApp")}
-              </a>
-            </section>
-            <section>
-              <h2>{t("تابعنا", "Follow us")}</h2>
-              <button onClick={() => open("facebook")}>
-                <span className="network facebook">
-                  <Icon name="facebook" size={17} />
-                </span>
-                {t("فيسبوك", "Facebook")}
-              </button>
-            </section>
-          </div>
-          <small>
-            {t(
-              "نسخة تجريبية • الأسعار والمواعيد وبيانات التواصل للتجربة فقط.",
-              "Demo only • Prices, appointments and contact details are illustrative.",
-            )}
-          </small>
-        </div>
-      </footer>
-      <div className="patient-dock">
-        {onHome && conflict && (
-          <div role="alert" className="notice">
-            {t(
-              "فيه تحليل مشترك مع " + conflict.ar + "، شيله من حجزك الأول.",
-              "Overlaps with " + conflict.en + ". Remove it from your booking first.",
-            )}
-            <button aria-label={t("إغلاق", "Close")} onClick={() => setConflict(null)}>
-              <Icon name="close" />
-            </button>
-          </div>
-        )}
-        <a
-          className="whatsapp-float"
-          title={whatsapp}
-          aria-label={whatsapp}
-          href={chat}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!chat}
-        >
-          <Icon name="chat" size={29} />
-        </a>
-        {showBar && (
-          <div className="bottom">
+      {!staff && (
+        <>
+          <footer>
             <div className="wrap">
-              <div>
-                <small>
-                  {home
-                    ? t("شامل الزيارة المنزلية", "Includes home visit")
-                    : t("إجمالي الحجز", "Booking total")}{" "}
-                  ({chosen.length})
-                </small>
-                <strong>{money(total, ar)}</strong>
+              <div className="footer-links">
+                <div className="footer-brand">
+                  <button className="brand" onClick={() => browse(true)}>
+                    <Logo />
+                    <bdi dir="ltr">[Lab Name]</bdi>
+                  </button>
+                  <p>
+                    {t(
+                      "معمل تحاليل طبية في مدينة نصر، القاهرة.",
+                      "Medical laboratory in Nasr City, Cairo.",
+                    )}
+                  </p>
+                </div>
+                <section>
+                  <h2>{t("روابط سريعة", "Quick links")}</h2>
+                  <button onClick={() => browse(true)}>{t("الرئيسية", "Home")}</button>
+                  <button onClick={() => browse()}>{t("التحاليل والباقات", "Tests & packages")}</button>
+                  <Link href="/about" onClick={() => setMenu(false)}>
+                    {about}
+                  </Link>
+                  <Link href="/#faq" onClick={() => setMenu(false)}>
+                    {faq}
+                  </Link>
+                </section>
+                <section>
+                  <h2>{t("تواصل معنا", "Get in touch")}</h2>
+                  <Link href="/contact" onClick={() => setMenu(false)}>
+                    <Icon name="pin" size={18} />
+                    {t("بيانات الفرع", "Branch details")}
+                  </Link>
+                  <a href={phoneHref}>
+                    <Icon name="phone" size={18} />
+                    <bdi dir="ltr">{labPhone}</bdi>
+                  </a>
+                  <a
+                    href={chat}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-disabled={!chat}
+                    title={whatsapp}
+                  >
+                    <Icon name="chat" size={19} />
+                    {t("واتساب", "WhatsApp")}
+                  </a>
+                </section>
+                <section>
+                  <h2>{t("تابعنا", "Follow us")}</h2>
+                  <button onClick={() => open("facebook")}>
+                    <span className="network facebook">
+                      <Icon name="facebook" size={17} />
+                    </span>
+                    {t("فيسبوك", "Facebook")}
+                  </button>
+                </section>
               </div>
-              <button className="primary next" onClick={() => open("booking")}>
-                {t("متابعة الحجز", "Continue booking")}
-                <Icon name="arrow" />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-      <dialog
-        ref={dialog}
-        aria-label={panel === "facebook" ? facebook : t("تفاصيل الحجز", "Booking details")}
-        onCancel={() => open(null)}
-        onClick={(e) => {
-          if (e.target === dialog.current) open(null);
-        }}
-      >
-        <div className="dialog-inner">
-          <button className="icon-button" onClick={() => open(null)} aria-label={t("إغلاق", "Close")}>
-            <Icon name="close" />
-          </button>
-          <Booking
-            key={chosen.map((x) => x.code).join(",")}
-            {...{ ar, t, chosen, total, home, setHome, toggle }}
-            visible={panel === "booking"}
-            close={() => open(null)}
-            chooseTests={() => {
-              open(null);
-              browse();
-            }}
-            complete={() => setCompleted(true)}
-          />
-
-          {panel === "facebook" && (
-            <div className="info">
-              <h2>{facebook}</h2>
-              <div className="summary">
-                <bdi dir="ltr">[Lab Name]</bdi>
-              </div>
-              <p>
+              <small>
                 {t(
-                  "دي معاينة تجريبية. هنضيف رابط الصفحة الرسمية هنا لما يبقى متاح.",
-                  "This is a preview. We’ll add a link when the official page is available.",
+                  "نسخة تجريبية • الأسعار والمواعيد وبيانات التواصل للتجربة فقط.",
+                  "Demo only • Prices, appointments and contact details are illustrative.",
                 )}
-              </p>
+              </small>
             </div>
-          )}
-        </div>
-      </dialog>
+          </footer>
+          <div className="patient-dock">
+            {onHome && conflict && (
+              <div role="alert" className="notice">
+                {t(
+                  "فيه تحليل مشترك مع " + conflict.ar + "، شيله من حجزك الأول.",
+                  "Overlaps with " + conflict.en + ". Remove it from your booking first.",
+                )}
+                <button aria-label={t("إغلاق", "Close")} onClick={() => setConflict(null)}>
+                  <Icon name="close" />
+                </button>
+              </div>
+            )}
+            <a
+              className="whatsapp-float"
+              title={whatsapp}
+              aria-label={whatsapp}
+              href={chat}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-disabled={!chat}
+            >
+              <Icon name="chat" size={29} />
+            </a>
+            {showBar && (
+              <div className="bottom">
+                <div className="wrap">
+                  <div>
+                    <small>
+                      {home
+                        ? t("شامل الزيارة المنزلية", "Includes home visit")
+                        : t("إجمالي الحجز", "Booking total")}{" "}
+                      ({chosen.length})
+                    </small>
+                    <strong>{money(total, ar)}</strong>
+                  </div>
+                  <button className="primary next" onClick={() => open("booking")}>
+                    {t("متابعة الحجز", "Continue booking")}
+                    <Icon name="arrow" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+          <dialog
+            ref={dialog}
+            aria-label={panel === "facebook" ? facebook : t("تفاصيل الحجز", "Booking details")}
+            onCancel={(e) => {
+              e.preventDefault();
+              open(null);
+            }}
+            onClick={(e) => {
+              if (e.target === dialog.current) open(null);
+            }}
+          >
+            <div className="dialog-inner">
+              <button
+                className="icon-button"
+                disabled={sending}
+                onClick={() => open(null)}
+                aria-label={t("إغلاق", "Close")}
+              >
+                <Icon name="close" />
+              </button>
+              <Booking
+                key={chosen.map((x) => x.key).join(",")}
+                {...{ ar, t, chosen, total, home, setHome, toggle, sending, setSending }}
+                visible={panel === "booking"}
+                close={() => open(null)}
+                chooseTests={() => {
+                  open(null);
+                  browse();
+                }}
+                complete={() => setCompleted(true)}
+              />
+
+              {panel === "facebook" && (
+                <div className="info">
+                  <h2>{facebook}</h2>
+                  <div className="summary">
+                    <bdi dir="ltr">[Lab Name]</bdi>
+                  </div>
+                  <p>
+                    {t(
+                      "دي معاينة تجريبية. هنضيف رابط الصفحة الرسمية هنا لما يبقى متاح.",
+                      "This is a preview. We’ll add a link when the official page is available.",
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+          </dialog>
+        </>
+      )}
     </>
   );
 }
