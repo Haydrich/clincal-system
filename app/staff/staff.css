@@ -209,6 +209,78 @@ html[dir] .staff h1 {
   font-weight: 600;
   padding-inline: 12px;
 }
+.staff-actions,
+.team-bar,
+.team-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.team-list {
+  margin-block-start: 28px;
+}
+.team-bar {
+  background: var(--subtle);
+  justify-content: space-between;
+  padding: 10px 22px;
+}
+.team-bar h2 {
+  font-size: 19px;
+}
+.team-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 0.5fr) 180px;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 22px;
+  border-block-start: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.team-row button {
+  justify-self: end;
+}
+.team-row button:focus-visible,
+.team-bar button:focus-visible {
+  outline-offset: -3px;
+}
+.team-note {
+  margin-block-start: 16px;
+  overflow-wrap: anywhere;
+}
+.team-note[role="status"] {
+  color: var(--action);
+}
+.team-confirm {
+  display: grid;
+  gap: 16px;
+  padding-block: 26px;
+  overflow-wrap: anywhere;
+}
+.team-confirm p {
+  color: var(--muted);
+}
+.team-confirm .staff-actions {
+  justify-content: end;
+}
+@media (max-width: 600px) {
+  .team-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 16px;
+  }
+  .team-row button {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+  .team-row .danger {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+  }
+  .team-bar {
+    padding-inline: 16px;
+  }
+}
 @media (max-width: 850px) {
   .desk-columns {
     display: none;

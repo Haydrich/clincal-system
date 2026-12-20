@@ -34,6 +34,16 @@ Checked on 2026-12-19 against official documentation and the npm registry's `lat
 | Tooling | Use pnpm. The verified environment has Node 24.24.0 and pnpm 11.25.0. Run type checking and a production build after changes. |
 | Local skills | Keep the five project skill installations and their generated lockfile out of Git. Floorplan is installed separately as a Codex plugin. |
 
+## Staff access
+
+Approved 2026-12-20 for development. An active owner can manage receptionist access at `/staff/team`. Receptionists see their own membership. Both roles keep reception access. Only an owner may change a receptionist's active flag. The app cannot create accounts, delete users, promote staff or change an owner. Keep the synthetic owner's credentials local and separate. Manager-supervised Authenticator enrollment follows review of these controls.
+
+Check the current user's membership and [session](https://supabase.com/docs/guides/auth/sessions) in the database. Require a new sign-in after reactivation. Recheck the managed session columns when upgrading Supabase Auth. Keep the [proxy check](https://nextjs.org/docs/app/guides/authentication) and [row policies](https://supabase.com/docs/guides/database/postgres/row-level-security) independent. Keep staff pages private and uncached.
+
+Rechecked npm versions, peers, deprecations and release notes for [Next.js](https://github.com/vercel/next.js/releases/tag/v16.5.3), [Supabase JS](https://github.com/supabase/supabase-js/releases/tag/v2.120.1) and [SSR](https://github.com/supabase/ssr/releases/tag/v0.12.7) on 2026-12-20. No dependency changes.
+
+Development checks on 2026-12-20 covered the [access migration](supabase/migrations/20261220183730_owner_manage_reception.sql), anonymous and receptionist denials, blocked promotions and owner edits, and disabling and restoring a temporary receptionist. The old session stayed blocked after token refresh. A new login restored bookings and the live connection. A visible online staff screen checks membership every 15 seconds and on return to the tab. Already displayed data may remain until the next successful check. Reviewed both themes and languages at 320, 390 and 1280 CSS pixels. Removed the temporary account. MFA remains pending user review.
+
 ## Reception updates
 
 Approved 2026-12-20. The dashboard subscribes to the private `staff:bookings` topic. The [notification migration](supabase/migrations/20261220160410_private_reception_booking_alerts.sql) was applied to `clinical-system-dev` only. A trigger sends a `bookings_changed` signal after an insert or a change of status. Realtime adds a message ID. No booking ID or patient details are included. The dashboard reads the authorized list again. Only active staff can subscribe to the private broadcast. Browser clients have no broadcast write policy.

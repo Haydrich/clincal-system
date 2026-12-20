@@ -6,6 +6,7 @@ import { Icon } from "../icons";
 import { money } from "../catalog";
 import { createClient } from "../../lib/supabase/client";
 import { useReceptionFeed } from "./use-reception-feed";
+import { StaffActions } from "./staff-actions";
 
 type Status = "pending" | "confirmed" | "cancelled";
 type BookingRow = {
@@ -68,21 +69,6 @@ export default function Reception() {
     date.setUTCHours(row.visit_hour);
     return dateFormat.format(date) + " · " + hourFormat.format(date);
   }
-  useEffect(() => {
-    const db = createClient();
-    const {
-      data: { subscription },
-    } = db.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        setRows([]);
-        select(null);
-        dialog.current?.close();
-        window.location.replace("/staff/login");
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, []);
-
   const selectedId = selected?.id;
   useEffect(() => {
     if (!selectedId) return;
@@ -239,16 +225,7 @@ export default function Reception() {
           </div>
           <h1>{title}</h1>
         </div>
-        <button
-          className="outline"
-          onClick={async () => {
-            const { error } = await createClient().auth.signOut({ scope: "local" });
-            if (error) setError(true);
-            else window.location.replace("/staff/login");
-          }}
-        >
-          {t("تسجيل الخروج", "Sign out")}
-        </button>
+        <StaffActions />
       </div>
       <div className="feed-tools">
         <span role="status" className={"feed-state " + connection}>
