@@ -14,6 +14,8 @@ Use the placeholder `[Lab Name]`, a single-lab model, pnpm, the supplied clinica
 
 ## Verify before use
 
+2026-12-20 · Reception uses [private Realtime broadcasts](https://supabase.com/docs/guides/realtime/broadcast) with the existing Supabase JS client. Rechecked the pinned packages and [channel authorization](https://supabase.com/docs/guides/realtime/authorization). See the [reception contract](PROJECT_SPEC.md#reception-updates). Approval of the interface does not grant SQL access.
+
 Snapshot verified **2026-12-19**. Local Next.js with Supabase Cloud is approved. The app pins [Supabase JS](https://registry.npmjs.org/@supabase/supabase-js/2.120.1) and [SSR](https://github.com/supabase/ssr/releases/tag/v0.12.7) for [separate browser and server clients](https://supabase.com/docs/guides/auth/server-side/creating-a-client). Defer the booking endpoint until tables are ready. SQL and CLI ownership is unchanged. See [sources and decisions](PROJECT_SPEC.md#version-evidence).
 
 | Area | Version | Convention |

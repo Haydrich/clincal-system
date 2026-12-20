@@ -58,8 +58,54 @@ html[dir] .staff h1 {
 .desk-top h1 {
   margin-block-start: 8px;
 }
+.feed-tools,
+.feed-state,
+.arrival {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.feed-tools {
+  margin-block-start: 8px;
+  gap: 0 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.feed-state::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.feed-state.live {
+  color: var(--action);
+}
+.feed-state.offline,
+.feed-tools [role="alert"] {
+  color: var(--red);
+}
+.arrival {
+  background: var(--wash);
+  color: var(--action);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding-inline: 14px 4px;
+  margin-block-start: 8px;
+  font-size: 15px;
+}
+.arrival .link {
+  margin-inline-start: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.staff .arrival .icon-button {
+  position: static;
+  color: inherit;
+}
 .desk-filters {
-  margin-block: 32px 18px;
+  margin-block: 16px 18px;
 }
 .desk-filters label {
   margin-inline-start: auto;
@@ -190,7 +236,7 @@ html[dir] .staff h1 {
   }
   .desk-filters {
     gap: 10px;
-    margin-block: 22px 16px;
+    margin-block: 10px 16px;
   }
   .desk-filters label {
     margin-inline-start: 0;

@@ -5,10 +5,12 @@ import { usePatient } from "../patient";
 import { Icon } from "../icons";
 import { money } from "../catalog";
 import { createClient } from "../../lib/supabase/client";
+import { useReceptionFeed } from "./use-reception-feed";
 
 type Status = "pending" | "confirmed" | "cancelled";
 type BookingRow = {
   id: string;
+  created_at: string;
   status: Status;
   patient_name: string;
   phone: string;
@@ -29,7 +31,10 @@ export default function Reception() {
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<BookingRow[]>([]);
   const [count, setCount] = useState(0);
-  const [version, reload] = useState(0);
+  const { version, reload, connection, sound, soundError, toggleSound, notify } = useReceptionFeed();
+  const latest = useRef<Pick<BookingRow, "id" | "created_at"> | null | undefined>(undefined);
+  const [notice, setNotice] = useState(false);
+  const lastView = useRef("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -64,7 +69,6 @@ export default function Reception() {
     return dateFormat.format(date) + " · " + hourFormat.format(date);
   }
   useEffect(() => {
-    let active = true;
     const db = createClient();
     const {
       data: { subscription },
@@ -72,29 +76,88 @@ export default function Reception() {
       if (event === "SIGNED_OUT") {
         setRows([]);
         select(null);
+        dialog.current?.close();
         window.location.replace("/staff/login");
       }
     });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const selectedId = selected?.id;
+  useEffect(() => {
+    if (!selectedId) return;
+    let active = true;
+    // A status change can move the open request outside the current filter or page.
+    async function syncDetails() {
+      const { data, error } = await createClient()
+        .from("bookings")
+        .select("status")
+        .eq("id", selectedId)
+        .maybeSingle();
+      if (!active) return;
+      if (error || !data) {
+        dialog.current?.close();
+        return;
+      }
+      select((row) =>
+        row && row.id === selectedId && row.status !== data.status
+          ? { ...row, status: data.status }
+          : row,
+      );
+    }
+    void syncDetails();
+    return () => {
+      active = false;
+    };
+  }, [selectedId, version]);
+
+  useEffect(() => {
+    let active = true;
+    const db = createClient();
+    const view = [filter, day, page].join("/");
     async function load() {
-      setError(false);
-      setLoading(true);
+      if (view !== lastView.current) setLoading(true);
       try {
         let query = db
           .from("bookings")
           .select(
-            "id,status,patient_name,phone,visit_date,visit_hour,home_visit,address,visit_fee,total,booking_items(name_ar,name_en,price)",
+            "id,created_at,status,patient_name,phone,visit_date,visit_hour,home_visit,address,visit_fee,total,booking_items(name_ar,name_en,price)",
             { count: "exact" },
           )
           .order("created_at", { ascending: false })
           .order("id");
         if (filter !== "all") query = query.eq("status", filter);
         if (day) query = query.eq("visit_date", day);
-        const { data, count, error } = await query.range(page * pageSize, (page + 1) * pageSize - 1);
+        // Filters and pagination must not hide new arrivals or trigger false alerts.
+        const [list, head] = await Promise.all([
+          query.range(page * pageSize, (page + 1) * pageSize - 1),
+          filter === "all" && !day && page === 0
+            ? null
+            : db
+                .from("bookings")
+                .select("id,created_at")
+                .order("created_at", { ascending: false })
+                .order("id")
+                .limit(1),
+        ]);
         if (!active) return;
-        if (error) throw Error();
-        setRows(data as BookingRow[]);
-        setCount(count ?? 0);
-        if (page > 0 && data.length === 0) setPage(page - 1);
+        if (list.error || head?.error) throw Error();
+        const first = (head ?? list).data?.[0];
+        const previous = latest.current;
+        if (
+          first &&
+          previous !== undefined &&
+          (!previous || (previous.id !== first.id && first.created_at >= previous.created_at))
+        ) {
+          setNotice(true);
+          notify();
+        }
+        latest.current = first ? { id: first.id, created_at: first.created_at } : null;
+        lastView.current = view;
+        setError(false);
+        setRows(list.data as BookingRow[]);
+        setCount(list.count ?? 0);
+        if (page > 0 && list.data.length === 0) setPage(page - 1);
       } catch {
         if (active) {
           setError(true);
@@ -108,7 +171,6 @@ export default function Reception() {
     void load();
     return () => {
       active = false;
-      subscription.unsubscribe();
     };
   }, [filter, day, page, version]);
   async function changeStatus(next: Status) {
@@ -133,6 +195,39 @@ export default function Reception() {
     }
   }
   const title = t("طلبات الحجز", "Booking requests");
+  const syncLabel = {
+    connecting: t("جاري الاتصال…", "Connecting…"),
+    live: t("تحديث مباشر", "Live updates"),
+    delayed: t("تحديث تلقائي كل ١٥ ثانية", "Checking every 15 seconds"),
+    offline: t("الاتصال مقطوع", "Offline"),
+  }[connection];
+  const arrival = notice && (
+    <div className="arrival" role="status">
+      <Icon name="bell" />
+      <strong>{t("طلب حجز جديد", "New booking request")}</strong>
+      <button
+        className="link"
+        disabled={saving}
+        onClick={() => {
+          dialog.current?.close();
+          setPage(0);
+          setFilter("all");
+          setDay("");
+          setNotice(false);
+          document.querySelector(".requests")?.scrollIntoView({ block: "nearest" });
+        }}
+      >
+        {t("عرض الأحدث", "View latest")}
+      </button>
+      <button
+        className="icon-button"
+        aria-label={t("إخفاء التنبيه", "Dismiss notification")}
+        onClick={() => setNotice(false)}
+      >
+        <Icon name="close" size={16} />
+      </button>
+    </div>
+  );
   return (
     <>
       <title>{title + " | [Lab Name]"}</title>
@@ -155,6 +250,21 @@ export default function Reception() {
           {t("تسجيل الخروج", "Sign out")}
         </button>
       </div>
+      <div className="feed-tools">
+        <span role="status" className={"feed-state " + connection}>
+          {syncLabel}
+        </span>
+        <button className="link" aria-pressed={sound} onClick={toggleSound}>
+          <Icon name={sound ? "bell" : "muted"} size={18} />
+          {sound ? t("كتم الصوت", "Mute alerts") : t("تفعيل الصوت", "Enable sound")}
+        </button>
+        {soundError && (
+          <span role="alert">
+            {t("تعذّر تشغيل الصوت. فعّله من جديد.", "Audio unavailable. Enable it again.")}
+          </span>
+        )}
+      </div>
+      {!selected && arrival}
       <div className="desk-filters">
         <div className="tabs">
           {(["all", "pending", "confirmed", "cancelled"] as const).map((status) => (
@@ -224,6 +334,7 @@ export default function Reception() {
               className="desk-row"
               key={row.id}
               onClick={() => {
+                if (row.id === latest.current?.id) setNotice(false);
                 select(row);
                 setCancel(false);
                 setConflict(false);
@@ -286,6 +397,7 @@ export default function Reception() {
           </button>
           {selected && (
             <div className="booking">
+              {arrival}
               <div className="desk-top">
                 <h2>{selected.patient_name}</h2>
                 <span className={"status " + selected.status}>{labels[selected.status]}</span>

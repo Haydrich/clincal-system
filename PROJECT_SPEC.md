@@ -34,6 +34,16 @@ Checked on 2026-12-19 against official documentation and the npm registry's `lat
 | Tooling | Use pnpm. The verified environment has Node 24.24.0 and pnpm 11.25.0. Run type checking and a production build after changes. |
 | Local skills | Keep the five project skill installations and their generated lockfile out of Git. Floorplan is installed separately as a Codex plugin. |
 
+## Reception updates
+
+Approved 2026-12-20. The dashboard subscribes to the private `staff:bookings` topic. The [notification migration](supabase/migrations/20261220160410_private_reception_booking_alerts.sql) was applied to `clinical-system-dev` only. A trigger sends a `bookings_changed` signal after an insert or a change of status. Realtime adds a message ID. No booking ID or patient details are included. The dashboard reads the authorized list again. Only active staff can subscribe to the private broadcast. Browser clients have no broadcast write policy.
+
+Opening the dashboard sets a silent baseline. A newer booking triggers a visual alert and an optional chime. Status changes refresh silently. Refresh after rejoining, going online or returning to the tab. Check every 15 seconds while disconnected from the channel and online. Verify the private channel with two staff sessions and a denied non-staff session before deployment.
+
+Verified the existing [Supabase JS release](https://github.com/supabase/supabase-js/releases), [private channel authorization](https://supabase.com/docs/guides/realtime/authorization), [React effect cleanup](https://react.dev/reference/react/useEffect) and [browser audio activation](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay) on 2026-12-20. No package changes.
+
+Development check on 2026-12-20 used separate patient and staff browser sessions. After enabling audio, one synthetic booking produced one private signal, a matching reference and a two-note chime with no refresh click. Cancellation produced another signal without a chime. The test booking was removed. Anonymous subscription was denied and a non-staff authenticated role saw no messages. Browser audio was measured before the output device.
+
 ## Decisions for later phases
 
 The development schedule uses a shared capacity of one per slot. Review live capacity, retention, staff provisioning, owner permissions and deployment before launch. Catalog management and PDF delivery remain out of scope for the reception dashboard.
