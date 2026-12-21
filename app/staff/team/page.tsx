@@ -5,12 +5,15 @@ import { createClient } from "../../../lib/supabase/client";
 import { Icon } from "../../icons";
 import { usePatient } from "../../patient";
 import { StaffActions } from "../staff-actions";
+import { Pairing, type PairingMember } from "./pairing";
 
-type Member = { user_id: string; display_name: string | null; active: boolean };
+type Member = PairingMember & { active: boolean };
+const fields = "user_id,display_name,active,role,mfa_until,mfa_approved";
 
 export default function Team() {
   const { t } = usePatient();
   const [members, setMembers] = useState<Member[] | null>(null);
+  const [owner, setOwner] = useState<Member | null>(null);
   const [revision, setRevision] = useState(0);
   const [failed, setFailed] = useState(false);
   const [selected, select] = useState<Member | null>(null);
@@ -29,15 +32,17 @@ export default function Team() {
       try {
         const { data, error } = await createClient()
           .from("staff")
-          .select("user_id,display_name,active,role")
+          .select(fields)
           .order("display_name")
           .order("user_id");
         if (!current) return;
         if (error) throw error;
-        if (!data.some((m) => m.role === "owner" && m.active)) {
+        const manager = data.find((m) => m.role === "owner" && m.active);
+        if (!manager) {
           window.location.replace("/staff");
           return;
         }
+        setOwner(manager);
         setMembers(data.filter((m) => m.role === "receptionist"));
       } catch {
         if (current) setFailed(true);
@@ -65,7 +70,7 @@ export default function Team() {
         .eq("user_id", selected.user_id)
         .eq("role", "receptionist")
         .eq("active", selected.active)
-        .select("user_id,display_name,active")
+        .select(fields)
         .maybeSingle();
       if (error || !data) throw Error();
       setChanged(data);
@@ -92,6 +97,12 @@ export default function Team() {
         </div>
         <StaffActions team />
       </div>
+      {members && owner && (
+        <div className="owner-security">
+          <strong>{t("حماية حساب المدير", "Manager account security")}</strong>
+          <Pairing member={owner} self reload={reload} />
+        </div>
+      )}
       <section className="requests team-list" aria-labelledby="team-heading">
         <div className="team-bar">
           <h2 id="team-heading">{t("فريق الاستقبال", "Reception team")}</h2>
@@ -130,6 +141,11 @@ export default function Team() {
                 <span className={member.active ? "status confirmed" : "status cancelled"}>
                   {member.active ? t("نشط", "Active") : t("معطّل", "Disabled")}
                 </span>
+                <div className="member-security">
+                  {member.active && member.display_name && (
+                    <Pairing member={member} reload={reload} />
+                  )}
+                </div>
                 <button
                   className={member.active ? "danger" : "outline"}
                   aria-label={action(member.active) + " " + name(member)}

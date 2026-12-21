@@ -14,6 +14,8 @@ Use the placeholder `[Lab Name]`, a single-lab model, pnpm, the supplied clinica
 
 ## Verify before use
 
+2026-12-20 · [Supervised TOTP](PROJECT_SPEC.md#supervised-authenticator) approved, including SQL and temporary account tests on `clinical-system-dev` only. Existing accounts remain unpaired until explicitly started. Rechecked [enrollment](https://supabase.com/docs/reference/javascript/auth-mfa-enroll), [sessions](https://supabase.com/docs/guides/auth/sessions), [TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp) and the pinned package releases. Never copy QR codes, factor secrets or verification codes into logs or Git.
+
 2026-12-20 · The learner approved [team management](PROJECT_SPEC.md#staff-access) and a separate synthetic owner, including SQL and access tests for this milestone on `clinical-system-dev` only. Rechecked [session identity](https://supabase.com/docs/guides/auth/sessions), [PostgreSQL 17 policies](https://www.postgresql.org/docs/17/sql-createpolicy.html) and the pinned packages. Account creation from the app and MFA are separate steps.
 
 2026-12-20 · Reception uses [private Realtime broadcasts](https://supabase.com/docs/guides/realtime/broadcast) with the existing Supabase JS client. Rechecked the pinned packages and [channel authorization](https://supabase.com/docs/guides/realtime/authorization). See the [reception contract](PROJECT_SPEC.md#reception-updates). Approval of the interface does not grant SQL access.

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import { staffAccess } from "../../lib/supabase/staff-access";
 import { Icon } from "../icons";
 import { usePatient } from "../patient";
 
@@ -26,19 +27,11 @@ export function StaffActions({ team = false }: { team?: boolean }) {
       if (checking || document.hidden) return;
       checking = true;
       try {
-        const { data, error } = await db.auth.getClaims();
+        const access = await staffAccess(db);
         if (!mounted) return;
-        if (error || !data?.claims.sub) return leave();
-        const result = await db
-          .from("staff")
-          .select("role")
-          .eq("user_id", data.claims.sub)
-          .eq("active", true)
-          .maybeSingle();
-        if (!mounted) return;
-        if (result.error) throw result.error;
-        if (!result.data) return leave();
-        const isOwner = result.data.role === "owner";
+        if (!access) return leave();
+        if (access.state !== "ready") return window.location.replace("/staff/verify");
+        const isOwner = access.role === "owner";
         setOwner(isOwner);
         if (team && !isOwner) window.location.replace("/staff");
       } catch {

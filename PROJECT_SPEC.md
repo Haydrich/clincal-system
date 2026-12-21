@@ -34,6 +34,18 @@ Checked on 2026-12-19 against official documentation and the npm registry's `lat
 | Tooling | Use pnpm. The verified environment has Node 24.24.0 and pnpm 11.25.0. Run type checking and a production build after changes. |
 | Local skills | Keep the five project skill installations and their generated lockfile out of Git. Floorplan is installed separately as a Codex plugin. |
 
+## Supervised Authenticator
+
+Approved 2026-12-20 for development only. Use the existing [Supabase TOTP API](https://supabase.com/docs/guides/auth/auth-mfa/totp) with Google Authenticator. Rechecked the package versions, peers, deprecations and linked release notes below. No new dependencies. Enrollment is opt-in per account. The owner starts a ten-minute window at `/staff/team`. Staff scan the QR at `/staff/verify` and verify a code. The owner enters the request reference from the employee's screen to approve that factor. The owner's own enrollment completes after verification. Protect the owner account first.
+
+The [pairing migration](supabase/migrations/20261220185022_supervised_staff_totp.sql) uses the verified TOTP factor ID, the session factor and both the session and JWT assurance levels. Review the managed Auth columns on upgrade. The app never persists the QR or TOTP secret. A matching code proves access to the enrolled secret. Copies of that secret can generate the same codes on other devices.
+
+Starting enrollment pauses access to bookings, reception alerts on new subscriptions and team management for that account. An expired window keeps access blocked. An owner can reopen an expired employee window or renew their own. An existing Realtime connection may still receive empty invalidation events pending reauthorization. Database checks protect the actual data. Keep the verification UI deployed while accounts are paired.
+
+**Lost phone** — Disable the employee, verify their identity in person and involve the Supabase administrator. For a locked-out owner, use independent administrator access to the project. Revoke affected sessions, remove compromised factors and secure the password. A missing approved factor keeps access blocked. An administrator must also reset the staff pairing to a fresh pending window with no approved factor before supervised re-enrollment. Keep password-only access disabled throughout recovery. There is no self-service reset or privileged Auth key in the app. Rehearse administrator recovery before production.
+
+Temporary development accounts exercised denial before approval, wrong and replayed approvals, expired windows, a different verified factor, removal of the approved factor, and sign-in with a new code after sign-out. Browser checks used generated test codes and never enrolled the existing lab accounts.
+
 ## Staff access
 
 Approved 2026-12-20 for development. An active owner can manage receptionist access at `/staff/team`. Receptionists see their own membership. Both roles keep reception access. Only an owner may change a receptionist's active flag. The app cannot create accounts, delete users, promote staff or change an owner. Keep the synthetic owner's credentials local and separate. Manager-supervised Authenticator enrollment follows review of these controls.
@@ -42,7 +54,7 @@ Check the current user's membership and [session](https://supabase.com/docs/guid
 
 Rechecked npm versions, peers, deprecations and release notes for [Next.js](https://github.com/vercel/next.js/releases/tag/v16.5.3), [Supabase JS](https://github.com/supabase/supabase-js/releases/tag/v2.120.1) and [SSR](https://github.com/supabase/ssr/releases/tag/v0.12.7) on 2026-12-20. No dependency changes.
 
-Development checks on 2026-12-20 covered the [access migration](supabase/migrations/20261220183730_owner_manage_reception.sql), anonymous and receptionist denials, blocked promotions and owner edits, and disabling and restoring a temporary receptionist. The old session stayed blocked after token refresh. A new login restored bookings and the live connection. A visible online staff screen checks membership every 15 seconds and on return to the tab. Already displayed data may remain until the next successful check. Reviewed both themes and languages at 320, 390 and 1280 CSS pixels. Removed the temporary account. MFA remains pending user review.
+Development checks on 2026-12-20 covered the [access migration](supabase/migrations/20261220183730_owner_manage_reception.sql), anonymous and receptionist denials, blocked promotions and owner edits, and disabling and restoring a temporary receptionist. The old session stayed blocked after token refresh. A new login restored bookings and the live connection. A visible online staff screen checks membership every 15 seconds and on return to the tab. Already displayed data may remain until the next successful check. Reviewed both themes and languages at 320, 390 and 1280 CSS pixels. Removed the temporary account.
 
 ## Reception updates
 

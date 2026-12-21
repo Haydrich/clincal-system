@@ -228,16 +228,60 @@ html[dir] .staff h1 {
 .team-bar h2 {
   font-size: 19px;
 }
+.paired,
+.owner-security {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--action);
+}
+.owner-security {
+  justify-content: space-between;
+  border-block: 1px solid var(--border);
+  margin-block-start: 24px;
+  padding-block: 14px;
+  min-height: 74px;
+}
+.owner-security strong {
+  color: var(--text);
+}
+.paired {
+  font-size: 15px;
+  font-weight: 600;
+}
+.totp-qr {
+  margin-inline: auto;
+  background: white;
+  padding: 12px;
+  width: min(100%, 224px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.verification input,
+.pair-reference,
+.team-confirm input {
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+.pair-reference {
+  background: var(--wash);
+  color: var(--action);
+  padding: 12px;
+  border-radius: 12px;
+}
 .team-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(90px, 0.5fr) 180px;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, 0.5fr) minmax(180px, 0.85fr) 164px;
   gap: 14px;
   align-items: center;
   padding: 18px 22px;
   border-block-start: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
-.team-row button {
+.team-row > button {
   justify-self: end;
 }
 .team-row button:focus-visible,
@@ -263,15 +307,23 @@ html[dir] .staff h1 {
 .team-confirm .staff-actions {
   justify-content: end;
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .team-row {
     grid-template-columns: 1fr auto;
     gap: 8px;
     padding: 16px;
   }
-  .team-row button {
+  .team-row > button,
+  .member-security {
     grid-column: 1 / -1;
     justify-self: stretch;
+  }
+  .member-security:empty {
+    display: none;
+  }
+  .member-security .pair-button,
+  .owner-security > button {
+    width: 100%;
   }
   .team-row .danger {
     border: 1px solid var(--border);

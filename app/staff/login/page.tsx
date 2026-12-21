@@ -3,6 +3,7 @@ import { useState } from "react";
 import { usePatient } from "../../patient";
 import { Icon } from "../../icons";
 import { createClient } from "../../../lib/supabase/client";
+import { staffAccess } from "../../../lib/supabase/staff-access";
 
 export default function Login() {
   const { t } = usePatient();
@@ -27,17 +28,12 @@ export default function Login() {
               password: String(values.get("password")),
             });
             if (error || !data.user) throw Error();
-            const { data: member } = await db
-              .from("staff")
-              .select("role")
-              .eq("user_id", data.user.id)
-              .eq("active", true)
-              .maybeSingle();
-            if (!member) {
+            const access = await staffAccess(db);
+            if (!access) {
               await db.auth.signOut({ scope: "local" });
               throw Error();
             }
-            window.location.replace("/staff");
+            window.location.replace(access.state === "ready" ? "/staff" : "/staff/verify");
           } catch {
             setBusy(false);
             setError(true);
