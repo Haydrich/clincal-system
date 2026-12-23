@@ -14,6 +14,8 @@ Use the placeholder `[Lab Name]`, a single-lab model, pnpm, the supplied clinica
 
 ## Verify before use
 
+2026-12-21 · Approved [lost-phone recovery](PROJECT_SPEC.md#lost-phone-recovery), SQL, temporary account tests and the employee recovery Edge Function only on `clinical-system-dev`. Owner recovery stays with an independent Supabase administrator. Rechecked [admin factor removal](https://supabase.com/docs/reference/javascript/auth-admin-deletefactor), [Edge authorization](https://supabase.com/docs/guides/functions/auth), [server secrets](https://supabase.com/docs/guides/functions/secrets) and package releases. Never put privileged keys in Next.js or accept a replacement factor ID from the browser.
+
 2026-12-20 · [Supervised TOTP](PROJECT_SPEC.md#supervised-authenticator) approved, including SQL and temporary account tests on `clinical-system-dev` only. Existing accounts remain unpaired until explicitly started. Rechecked [enrollment](https://supabase.com/docs/reference/javascript/auth-mfa-enroll), [sessions](https://supabase.com/docs/guides/auth/sessions), [TOTP](https://supabase.com/docs/guides/auth/auth-mfa/totp) and the pinned package releases. Never copy QR codes, factor secrets or verification codes into logs or Git.
 
 2026-12-20 · The learner approved [team management](PROJECT_SPEC.md#staff-access) and a separate synthetic owner, including SQL and access tests for this milestone on `clinical-system-dev` only. Rechecked [session identity](https://supabase.com/docs/guides/auth/sessions), [PostgreSQL 17 policies](https://www.postgresql.org/docs/17/sql-createpolicy.html) and the pinned packages. Account creation from the app and MFA are separate steps.

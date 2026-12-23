@@ -246,6 +246,16 @@ html[dir] .staff h1 {
 .owner-security strong {
   color: var(--text);
 }
+.owner-security small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.recover-button {
+  font-size: 15px;
+}
+.team-confirm p[role="alert"] {
+  color: var(--red);
+}
 .paired {
   font-size: 15px;
   font-weight: 600;
@@ -322,6 +332,7 @@ html[dir] .staff h1 {
     display: none;
   }
   .member-security .pair-button,
+  .member-security .recover-button,
   .owner-security > button {
     width: 100%;
   }

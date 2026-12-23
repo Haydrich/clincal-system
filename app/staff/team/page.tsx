@@ -6,9 +6,15 @@ import { Icon } from "../../icons";
 import { usePatient } from "../../patient";
 import { StaffActions } from "../staff-actions";
 import { Pairing, type PairingMember } from "./pairing";
+import { Recovery } from "./recovery";
 
-type Member = PairingMember & { active: boolean };
-const fields = "user_id,display_name,active,role,mfa_until,mfa_approved";
+type Member = PairingMember & {
+  active: boolean;
+  mfa_factor: string | null;
+  recovery_was_active: boolean | null;
+};
+const fields =
+  "user_id,display_name,active,role,mfa_until,mfa_approved,mfa_factor,recovery_was_active";
 
 export default function Team() {
   const { t } = usePatient();
@@ -19,6 +25,7 @@ export default function Team() {
   const [selected, select] = useState<Member | null>(null);
   const [saving, setSaving] = useState(false);
   const [changed, setChanged] = useState<Member | null>(null);
+  const [recovered, setRecovered] = useState<Member | null>(null);
   const [conflict, setConflict] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = t("إدارة الموظفين", "Manage staff");
@@ -54,7 +61,8 @@ export default function Team() {
     };
   }, [revision]);
 
-  function reload() {
+  function reload(recovery: Member | null = null) {
+    setRecovered(recovery);
     setMembers(null);
     setFailed(false);
     setRevision((v) => v + 1);
@@ -101,6 +109,14 @@ export default function Team() {
         <div className="owner-security">
           <strong>{t("حماية حساب المدير", "Manager account security")}</strong>
           <Pairing member={owner} self reload={reload} />
+          {!owner.mfa_approved && (
+            <small>
+              {t(
+                "اربط حسابك الأول عشان تقدر تستعيد دخول موظف فقد موبايله.",
+                "Pair your account first to help employees who lose their phone.",
+              )}
+            </small>
+          )}
         </div>
       )}
       <section className="requests team-list" aria-labelledby="team-heading">
@@ -145,13 +161,31 @@ export default function Team() {
                   {member.active && member.display_name && (
                     <Pairing member={member} reload={reload} />
                   )}
+                  {member.mfa_approved &&
+                    member.display_name &&
+                    owner?.mfa_approved &&
+                    owner.mfa_factor && (
+                      <Recovery
+                        employee={member.user_id}
+                        name={member.display_name}
+                        managerFactor={owner.mfa_factor}
+                        suspended={!(member.recovery_was_active ?? member.active)}
+                        retry={member.recovery_was_active !== null}
+                        onComplete={() => {
+                          setChanged(null);
+                          setConflict(false);
+                          reload(member);
+                        }}
+                      />
+                    )}
                 </div>
                 <button
                   className={member.active ? "danger" : "outline"}
                   aria-label={action(member.active) + " " + name(member)}
-                  disabled={saving || !member.display_name}
+                  disabled={saving || !member.display_name || member.recovery_was_active !== null}
                   onClick={() => {
                     setChanged(null);
+                    setRecovered(null);
                     setConflict(false);
                     select(member);
                     dialog.current?.showModal();
@@ -173,6 +207,21 @@ export default function Team() {
         </p>
       )}
       <p className="team-note" role="status">
+        {recovered && (
+          <>
+            <Icon name="check" />
+            <bdi>{name(recovered)}</bdi>
+            {(recovered.recovery_was_active ?? recovered.active)
+              ? t(
+                  "تم إلغاء الربط القديم. اطلب من الموظف تسجيل الدخول وربط الموبايل الجديد خلال ١٠ دقايق، وبعدها اعتمد الطلب.",
+                  "Old pairing removed. Ask the employee to sign in and pair the new phone within 10 minutes, then approve the request.",
+                )
+              : t(
+                  "تم إلغاء الربط القديم. الدخول لسه معطّل. بعد إعادة التفعيل، جدّد مهلة الربط.",
+                  "Old pairing removed. Access is still disabled. Reopen pairing after reactivation.",
+                )}
+          </>
+        )}
         {changed && (
           <>
             <Icon name="check" />
